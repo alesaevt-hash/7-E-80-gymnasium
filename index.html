@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 Е — Гимназия №80</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;min-height:100vh;
+ background:#0b1220;color:#f4f7ff;
+ font-family:Arial,sans-serif;
+ display:flex;justify-content:center;align-items:center
+}
+.container{width:100%;max-width:460px}
+.logo{text-align:center;margin-bottom:25px}
+.logo .symbol{font-size:48px}
+.logo h1{font-size:27px;margin:8px}
+.logo p{color:#9eacc4;margin:7px}
+.panel{
+ background:#172338;border:1px solid #293b56;
+ border-radius:20px;padding:25px;
+ box-shadow:0 15px 45px #0005
+}
+h2{margin-top:0}
+label{display:block;margin:17px 0 8px;color:#b8c5d9}
+input{
+ width:100%;padding:15px;border-radius:11px;
+ border:1px solid #354967;background:#0d182a;
+ color:white;font-size:16px
+}
+button{
+ width:100%;padding:15px;margin-top:20px;
+ border:0;border-radius:11px;background:#3979ed;
+ color:white;font-size:16px;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.6}
+.message{margin-top:15px;font-size:14px;line-height:1.5;color:#ffaaaa}
+.hidden{display:none!important}
+.userbox{
+ text-align:center;padding:15px;background:#0d182a;
+ border-radius:13px;margin:18px 0
+}
+.userbox strong{display:block;font-size:20px;margin-bottom:7px}
+.role{color:#83aaff}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{margin:0;background:#223653;font-size:14px;min-height:65px}
+.logout{background:#9b3543}
+.small{text-align:center;color:#8191aa;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="logo">
+ <div class="symbol">🏫</div>
+ <h1>7 Е КЛАСС</h1>
+ <p>Школа-гимназия №80</p>
+ <p>имени Сакена Сейфуллина · Астана</p>
+</div>
+
+<div class="panel" id="loginPanel">
+ <h2>Вход в систему</h2>
+ <p style="color:#9eacc4">Введи свой логин и пароль.</p>
+
+ <label for="login">Логин</label>
+ <input id="login" autocomplete="username" placeholder="Твой логин">
+
+ <label for="password">Пароль</label>
+ <input id="password" type="password" autocomplete="current-password" placeholder="Твой пароль">
+
+ <button id="loginButton" onclick="login()">Войти</button>
+ <div class="message" id="message"></div>
+</div>
+
+<div class="panel hidden" id="accountPanel">
+ <h2>Личный кабинет</h2>
+ <div class="userbox">
+  <strong id="userName"></strong>
+  <span class="role" id="userRole"></span>
+ </div>
+
+ <div class="menu">
+  <button onclick="showSection('Расписание')">📅 Расписание</button>
+  <button onclick="showSection('Домашние задания')">📚 Домашние задания</button>
+  <button onclick="showSection('Объявления')">📢 Объявления</button>
+  <button onclick="showSection('Дежурства')">🧹 Дежурства</button>
+  <button onclick="showSection('Посещаемость')">📋 Посещаемость</button>
+  <button onclick="showSection('Сообщения')">💬 Сообщения</button>
+ </div>
+
+ <div id="sectionInfo" class="userbox hidden">
+  <strong id="sectionTitle"></strong>
+  <p style="color:#9eacc4">Раздел подключим следующим этапом.</p>
+ </div>
+
+ <button class="logout" onclick="logout()">Выйти из аккаунта</button>
+</div>
+
+<div class="small">7 Е · Гимназия №80 · 2026</div>
+</div>
+
+<script>
+/* АДРЕС НАШЕГО СЕРВЕРА */
+const API_URL = "https://white-field-418f.alesaevt.workers.dev";
+
+/* ПРОВЕРКА АДРЕСА */
+function getServerAddress(){
+ const address = String(API_URL || "").trim();
+
+ if(
+  !address ||
+  address.includes("ВСТАВЬ") ||
+  !address.startsWith("https://") ||
+  address.includes("workers.dev") === false
+ ){
+  throw new Error("Неправильно указан адрес сервера.");
+ }
+
+ return address;
+}
+
+/* ВХОД */
+async function login(){
+ const loginValue=document.getElementById("login").value.trim();
+ const passwordValue=document.getElementById("password").value;
+ const message=document.getElementById("message");
+ const button=document.getElementById("loginButton");
+
+ message.textContent="";
+
+ if(!loginValue || !passwordValue){
+  message.textContent="Введи логин и пароль.";
+  return;
+ }
+
+ let serverAddress;
+
+ try{
+  serverAddress=getServerAddress();
+ }catch(error){
+  message.textContent=error.message;
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Проверяем...";
+
+ try{
+  const response=await fetch(serverAddress,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    action:"login",
+    login:loginValue,
+    password:passwordValue
+   })
+  });
+
+  const data=await response.json();
+
+  if(!data.ok){
+   message.textContent=data.error || "Неверный логин или пароль.";
+   return;
+  }
+
+  if(!data.sessionToken || !data.user){
+   message.textContent="Сервер вернул неполный ответ.";
+   return;
+  }
+
+  sessionStorage.setItem("classSession",data.sessionToken);
+  sessionStorage.setItem("classUser",JSON.stringify(data.user));
+
+  openAccount(data.user);
+
+ }catch(error){
+  message.textContent="Ошибка соединения с сервером. Проверь подключение и попробуй ещё раз.";
+ }finally{
+  button.disabled=false;
+  button.textContent="Войти";
+ }
+}
+
+/* ЛИЧНЫЙ КАБИНЕТ */
+function openAccount(user){
+ document.getElementById("loginPanel").classList.add("hidden");
+ document.getElementById("accountPanel").classList.remove("hidden");
+ document.getElementById("userName").textContent=user.name || user.login;
+ document.getElementById("userRole").textContent=user.role || "Ученик";
+}
+
+/* РАЗДЕЛЫ */
+function showSection(name){
+ document.getElementById("sectionInfo").classList.remove("hidden");
+ document.getElementById("sectionTitle").textContent=name;
+}
+
+/* ВЫХОД */
+function logout(){
+ sessionStorage.removeItem("classSession");
+ sessionStorage.removeItem("classUser");
+
+ document.getElementById("accountPanel").classList.add("hidden");
+ document.getElementById("loginPanel").classList.remove("hidden");
+ document.getElementById("password").value="";
+ document.getElementById("message").textContent="";
+ document.getElementById("sectionInfo").classList.add("hidden");
+}
+
+/* ВОССТАНОВЛЕНИЕ ОТОБРАЖЕНИЯ */
+const savedUser=sessionStorage.getItem("classUser");
+
+if(savedUser){
+ try{
+  openAccount(JSON.parse(savedUser));
+ }catch(error){
+  logout();
+ }
+}
+</script>
+</body>
+</html>
