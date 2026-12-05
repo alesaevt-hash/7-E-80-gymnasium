@@ -2,222 +2,366 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7 Е — Гимназия №80</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7 Е — Наша гимназия</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:20px;min-height:100vh;
- background:#0b1220;color:#f4f7ff;
- font-family:Arial,sans-serif;
- display:flex;justify-content:center;align-items:center
-}
-.container{width:100%;max-width:460px}
-.logo{text-align:center;margin-bottom:25px}
-.logo .symbol{font-size:48px}
-.logo h1{font-size:27px;margin:8px}
-.logo p{color:#9eacc4;margin:7px}
-.panel{
- background:#172338;border:1px solid #293b56;
- border-radius:20px;padding:25px;
- box-shadow:0 15px 45px #0005
-}
-h2{margin-top:0}
-label{display:block;margin:17px 0 8px;color:#b8c5d9}
-input{
- width:100%;padding:15px;border-radius:11px;
- border:1px solid #354967;background:#0d182a;
- color:white;font-size:16px
-}
-button{
- width:100%;padding:15px;margin-top:20px;
- border:0;border-radius:11px;background:#3979ed;
- color:white;font-size:16px;font-weight:bold;cursor:pointer
-}
-button:disabled{opacity:.6}
-.message{margin-top:15px;font-size:14px;line-height:1.5;color:#ffaaaa}
+body{margin:0;background:#101827;color:#f4f6fa;font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:#3978e8;color:white}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #39465c;background:#1c293b;color:white;margin:6px 0 12px}
+h1,h2,h3,p{margin-top:0}
+.muted{color:#9eacc0;font-size:13px}
+.card{background:#1a2638;border:1px solid #2b3a50;border-radius:16px;padding:18px;margin-bottom:14px}
 .hidden{display:none!important}
-.userbox{
- text-align:center;padding:15px;background:#0d182a;
- border-radius:13px;margin:18px 0
-}
-.userbox strong{display:block;font-size:20px;margin-bottom:7px}
-.role{color:#83aaff}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.menu button{margin:0;background:#223653;font-size:14px;min-height:65px}
-.logout{background:#9b3543}
-.small{text-align:center;color:#8191aa;font-size:12px;margin-top:22px}
+#login{max-width:420px;margin:12vh auto;padding:20px}
+#app{max-width:1100px;margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand{font-size:23px;font-weight:bold}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:#26364d}
+.tabs button.active{background:#3978e8}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:14px}
+.chatlist button{display:block;width:100%;text-align:left;margin:5px 0;background:#26364d}
+.chatlist button.active{background:#3978e8}
+#messages{height:390px;overflow:auto;background:#111c2b;border-radius:12px;padding:12px;margin:12px 0}
+.msg{background:#26364d;padding:10px 12px;border-radius:12px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
+.msg.mine{margin-left:auto;background:#28549a}
+.msg small{display:block;color:#b7c6dc;margin-bottom:5px}
+.sendrow{display:flex;gap:8px}
+.sendrow input{margin:0}
+.sendrow button{white-space:nowrap}
+.notice{background:#3a3020;color:#ffe2a6;padding:12px;border-radius:10px;font-size:13px;margin-bottom:12px}
+.item{padding:12px;border-bottom:1px solid #344258}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+@media(max-width:650px){.layout{grid-template-columns:1fr}#messages{height:55vh}.brand{font-size:19px}}
 </style>
 </head>
 <body>
-<div class="container">
 
-<div class="logo">
- <div class="symbol">🏫</div>
- <h1>7 Е КЛАСС</h1>
- <p>Школа-гимназия №80</p>
- <p>имени Сакена Сейфуллина · Астана</p>
+<div id="login" class="card">
+  <div class="brand">🏫 7 Е — Наша гимназия</div>
+  <p class="muted">Единая система нашего класса</p>
+  <h2>Вход в аккаунт</h2>
+  <label>Логин</label>
+  <input id="loginName" autocomplete="username" placeholder="Твой логин">
+  <label>Пароль</label>
+  <input id="loginPass" type="password" autocomplete="current-password" placeholder="Твой пароль">
+  <button style="width:100%" onclick="login()">Войти</button>
+  <p id="loginError" class="muted"></p>
 </div>
 
-<div class="panel" id="loginPanel">
- <h2>Вход в систему</h2>
- <p style="color:#9eacc4">Введи свой логин и пароль.</p>
+<div id="app" class="hidden">
+  <header>
+    <div>
+      <div class="brand">🏫 7 Е — Наша гимназия</div>
+      <div class="muted" id="welcome"></div>
+    </div>
+    <button onclick="logout()">Выйти</button>
+  </header>
 
- <label for="login">Логин</label>
- <input id="login" autocomplete="username" placeholder="Твой логин">
+  <div class="tabs">
+    <button class="active" onclick="showTab('chat',this)">💬 Чаты</button>
+    <button onclick="showTab('home',this)">🏠 Главная</button>
+    <button onclick="showTab('homework',this)">📚 Домашнее задание</button>
+    <button onclick="showTab('schedule',this)">📅 Расписание</button>
+    <button onclick="showTab('announcements',this)">📢 Объявления</button>
+    <button id="adminTab" class="hidden" onclick="showTab('admin',this)">⚙️ Администрирование</button>
+  </div>
 
- <label for="password">Пароль</label>
- <input id="password" type="password" autocomplete="current-password" placeholder="Твой пароль">
+  <section id="tab-chat">
+    <div class="notice">Обратите внимание: администратор системы имеет техническую возможность просматривать личные диалоги. Сообщения нельзя редактировать или удалять.</div>
+    <div class="layout">
+      <div class="card chatlist">
+        <h3>Чаты</h3>
+        <button id="generalButton" class="active" onclick="openChat('GENERAL','Общий чат')">👥 Общий чат класса</button>
+        <h3 style="margin-top:20px">Личные сообщения</h3>
+        <select id="recipient" onchange="startDM()">
+          <option value="">Выбери ученика</option>
+        </select>
+        <div id="adminDialogs"></div>
+      </div>
+      <div class="card">
+        <h3 id="chatTitle">Общий чат класса</h3>
+        <div id="messages"></div>
+        <div class="sendrow">
+          <input id="messageText" placeholder="Написать сообщение..." maxlength="2000" onkeydown="if(event.key==='Enter')sendMessage()">
+          <button onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
- <button id="loginButton" onclick="login()">Войти</button>
- <div class="message" id="message"></div>
-</div>
+  <section id="tab-home" class="hidden">
+    <div class="card"><h2>Добро пожаловать!</h2><p>Это цифровое пространство нашего 7 Е класса.</p><div id="todayDuty"></div></div>
+    <div class="card"><h3>Последние объявления</h3><div id="homeAnnouncements"></div></div>
+  </section>
 
-<div class="panel hidden" id="accountPanel">
- <h2>Личный кабинет</h2>
- <div class="userbox">
-  <strong id="userName"></strong>
-  <span class="role" id="userRole"></span>
- </div>
+  <section id="tab-homework" class="hidden">
+    <div class="card"><h2>Домашние задания</h2><div id="homeworkList"></div></div>
+  </section>
 
- <div class="menu">
-  <button onclick="showSection('Расписание')">📅 Расписание</button>
-  <button onclick="showSection('Домашние задания')">📚 Домашние задания</button>
-  <button onclick="showSection('Объявления')">📢 Объявления</button>
-  <button onclick="showSection('Дежурства')">🧹 Дежурства</button>
-  <button onclick="showSection('Посещаемость')">📋 Посещаемость</button>
-  <button onclick="showSection('Сообщения')">💬 Сообщения</button>
- </div>
+  <section id="tab-schedule" class="hidden">
+    <div class="card"><h2>Расписание</h2><div id="scheduleList"></div></div>
+  </section>
 
- <div id="sectionInfo" class="userbox hidden">
-  <strong id="sectionTitle"></strong>
-  <p style="color:#9eacc4">Раздел подключим следующим этапом.</p>
- </div>
+  <section id="tab-announcements" class="hidden">
+    <div class="card"><h2>Объявления</h2><div id="announcementList"></div></div>
+  </section>
 
- <button class="logout" onclick="logout()">Выйти из аккаунта</button>
-</div>
-
-<div class="small">7 Е · Гимназия №80 · 2026</div>
+  <section id="tab-admin" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h3>Создать аккаунт</h3>
+        <input id="newLogin" placeholder="Логин">
+        <input id="newName" placeholder="Имя и фамилия">
+        <input id="newPassword" type="password" placeholder="Пароль (от 8 символов)">
+        <select id="newRole">
+          <option value="student">Ученик</option>
+          <option value="teacher">Классный руководитель</option>
+          <option value="admin">Администратор</option>
+        </select>
+        <button onclick="createUser()">Создать аккаунт</button>
+      </div>
+      <div class="card">
+        <h3>Новое объявление</h3>
+        <input id="announcementTitle" placeholder="Заголовок">
+        <textarea id="announcementText" placeholder="Текст объявления"></textarea>
+        <button onclick="addAnnouncement()">Опубликовать</button>
+      </div>
+      <div class="card">
+        <h3>Добавить домашнее задание</h3>
+        <input id="hwDate" type="date">
+        <input id="hwSubject" placeholder="Предмет">
+        <textarea id="hwTask" placeholder="Задание"></textarea>
+        <button onclick="addHomework()">Добавить</button>
+      </div>
+      <div class="card">
+        <h3>Добавить дежурство</h3>
+        <input id="dutyDate" type="date">
+        <select id="dutyStudent"></select>
+        <input id="dutyComment" placeholder="Комментарий">
+        <button onclick="addDuty()">Назначить</button>
+      </div>
+      <div class="card">
+        <h3>Добавить урок</h3>
+        <select id="lessonDay">
+          <option>Понедельник</option><option>Вторник</option>
+          <option>Среда</option><option>Четверг</option><option>Пятница</option>
+        </select>
+        <input id="lessonNumber" placeholder="Номер урока">
+        <input id="lessonSubject" placeholder="Предмет">
+        <input id="lessonRoom" placeholder="Кабинет">
+        <button onclick="addLesson()">Добавить урок</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Пользователи</h3>
+      <div id="userList"></div>
+    </div>
+    <div class="card">
+      <h3>Личные диалоги (администратор)</h3>
+      <div id="dialogList"></div>
+    </div>
+  </section>
 </div>
 
 <script>
-/* АДРЕС НАШЕГО СЕРВЕРА */
-const API_URL = "https://white-field-418f.alesaevt.workers.dev";
+let TOKEN = '';
+let ME = null;
+let DATA = null;
+let CURRENT_CHAT = 'GENERAL';
+let CURRENT_TITLE = 'Общий чат класса';
+let POLL = null;
 
-/* ПРОВЕРКА АДРЕСА */
-function getServerAddress(){
- const address = String(API_URL || "").trim();
-
- if(
-  !address ||
-  address.includes("ВСТАВЬ") ||
-  !address.startsWith("https://") ||
-  address.includes("workers.dev") === false
- ){
-  throw new Error("Неправильно указан адрес сервера.");
- }
-
- return address;
-}
-
-/* ВХОД */
-async function login(){
- const loginValue=document.getElementById("login").value.trim();
- const passwordValue=document.getElementById("password").value;
- const message=document.getElementById("message");
- const button=document.getElementById("loginButton");
-
- message.textContent="";
-
- if(!loginValue || !passwordValue){
-  message.textContent="Введи логин и пароль.";
-  return;
- }
-
- let serverAddress;
-
- try{
-  serverAddress=getServerAddress();
- }catch(error){
-  message.textContent=error.message;
-  return;
- }
-
- button.disabled=true;
- button.textContent="Проверяем...";
-
- try{
-  const response=await fetch(serverAddress,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    action:"login",
-    login:loginValue,
-    password:passwordValue
-   })
+function call(name,...args){
+  return new Promise((resolve,reject)=>{
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(e=>reject(new Error(e.message || String(e))))[name](...args);
   });
+}
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function error(e){alert(e.message || String(e));}
 
-  const data=await response.json();
-
-  if(!data.ok){
-   message.textContent=data.error || "Неверный логин или пароль.";
-   return;
+async function login(){
+  const l=document.getElementById('loginName').value;
+  const p=document.getElementById('loginPass').value;
+  try{
+    const r=await call('apiLogin',l,p);
+    TOKEN=r.token; ME=r.user;
+    sessionStorage.setItem('classToken',TOKEN);
+    await startApp();
+  }catch(e){
+    document.getElementById('loginError').textContent=e.message;
   }
-
-  if(!data.sessionToken || !data.user){
-   message.textContent="Сервер вернул неполный ответ.";
-   return;
+}
+async function startApp(){
+  try{
+    DATA=await call('apiGetData',TOKEN);
+    ME=DATA.user;
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    document.getElementById('welcome').textContent=ME.name+' · '+roleName(ME.role);
+    document.getElementById('adminTab').classList.toggle('hidden',ME.role!=='admin');
+    fillUsers();
+    renderData();
+    if(ME.role==='admin')loadAdmin();
+    await openChat('GENERAL','Общий чат класса');
+    if(POLL)clearInterval(POLL);
+    POLL=setInterval(()=>refreshMessages(),4000);
+  }catch(e){
+    sessionStorage.removeItem('classToken');
+    TOKEN='';
+    document.getElementById('login').classList.remove('hidden');
+    error(e);
   }
-
-  sessionStorage.setItem("classSession",data.sessionToken);
-  sessionStorage.setItem("classUser",JSON.stringify(data.user));
-
-  openAccount(data.user);
-
- }catch(error){
-  message.textContent="Ошибка соединения с сервером. Проверь подключение и попробуй ещё раз.";
- }finally{
-  button.disabled=false;
-  button.textContent="Войти";
- }
 }
-
-/* ЛИЧНЫЙ КАБИНЕТ */
-function openAccount(user){
- document.getElementById("loginPanel").classList.add("hidden");
- document.getElementById("accountPanel").classList.remove("hidden");
- document.getElementById("userName").textContent=user.name || user.login;
- document.getElementById("userRole").textContent=user.role || "Ученик";
+function roleName(r){return r==='admin'?'Администратор':r==='teacher'?'Классный руководитель':'Ученик';}
+async function logout(){
+  try{await call('apiLogout',TOKEN)}catch(e){}
+  if(POLL)clearInterval(POLL);
+  TOKEN='';ME=null;sessionStorage.removeItem('classToken');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
 }
-
-/* РАЗДЕЛЫ */
-function showSection(name){
- document.getElementById("sectionInfo").classList.remove("hidden");
- document.getElementById("sectionTitle").textContent=name;
+function showTab(tab,btn){
+  document.querySelectorAll('[id^="tab-"]').forEach(x=>x.classList.add('hidden'));
+  document.getElementById('tab-'+tab).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
 }
-
-/* ВЫХОД */
-function logout(){
- sessionStorage.removeItem("classSession");
- sessionStorage.removeItem("classUser");
-
- document.getElementById("accountPanel").classList.add("hidden");
- document.getElementById("loginPanel").classList.remove("hidden");
- document.getElementById("password").value="";
- document.getElementById("message").textContent="";
- document.getElementById("sectionInfo").classList.add("hidden");
+function fillUsers(){
+  const select=document.getElementById('recipient');
+  const duty=document.getElementById('dutyStudent');
+  select.innerHTML='<option value="">Выбери ученика</option>';
+  duty.innerHTML='';
+  DATA.users.filter(u=>u.role!=='teacher').forEach(u=>{
+    const o=document.createElement('option');o.value=u.id;o.textContent=u.name;select.appendChild(o);
+    const d=document.createElement('option');d.value=u.id;d.textContent=u.name;duty.appendChild(d);
+  });
 }
-
-/* ВОССТАНОВЛЕНИЕ ОТОБРАЖЕНИЯ */
-const savedUser=sessionStorage.getItem("classUser");
-
-if(savedUser){
- try{
-  openAccount(JSON.parse(savedUser));
- }catch(error){
-  logout();
- }
+function renderData(){
+  const a=DATA.announcements||[];
+  const h=DATA.homework||[];
+  const s=DATA.schedule||[];
+  const d=DATA.duties||[];
+  document.getElementById('homeAnnouncements').innerHTML=a.slice(0,5).map(r=>`<div class="item"><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div>`).join('')||'<p class="muted">Объявлений пока нет.</p>';
+  document.getElementById('announcementList').innerHTML=a.map(r=>`<div class="item"><b>${esc(r[1])}</b><p>${esc(r[2])}</p><small class="muted">${esc(r[3])}</small></div>`).join('')||'<p>Объявлений пока нет.</p>';
+  document.getElementById('homeworkList').innerHTML=h.map(r=>`<div class="item"><b>${esc(r[2])}</b> · ${esc(r[1])}<p>${esc(r[3])}</p></div>`).join('')||'<p>Домашних заданий пока нет.</p>';
+  document.getElementById('scheduleList').innerHTML=s.map(r=>`<div class="item">${esc(r[1])} · Урок ${esc(r[2])}: <b>${esc(r[3])}</b> · Кабинет ${esc(r[4])}</div>`).join('')||'<p>Расписание пока не добавлено.</p>';
+  const today=new Date().toLocaleDateString('en-CA');
+  const mine=d.filter(r=>String(r[1]).slice(0,10)===today&&String(r[2])===ME.id);
+  document.getElementById('todayDuty').innerHTML=mine.length?'<h3>🔔 Сегодня ты дежурный(-ая)!</h3>':'<p class="muted">На сегодня дежурство тебе не назначено.</p>';
 }
+async function openChat(id,title){
+  CURRENT_CHAT=id;CURRENT_TITLE=title;
+  document.getElementById('chatTitle').textContent=title;
+  document.getElementById('generalButton').classList.toggle('active',id==='GENERAL');
+  await refreshMessages();
+}
+function startDM(){
+  const id=document.getElementById('recipient').value;
+  if(!id)return;
+  const u=DATA.users.find(x=>x.id===id);
+  const chat='DM_'+[ME.id,id].sort().join('_');
+  openChat(chat,u?u.name:'Личные сообщения');
+}
+async function refreshMessages(){
+  if(!TOKEN||!CURRENT_CHAT)return;
+  try{
+    const list=await call('apiGetMessages',TOKEN,CURRENT_CHAT);
+    const box=document.getElementById('messages');
+    const oldHeight=box.scrollHeight;
+    box.innerHTML=list.map(m=>`<div class="msg ${m.senderId===ME.id?'mine':''}"><small>${esc(m.sender)} · ${esc(new Date(m.date).toLocaleString('ru-RU'))}</small>${esc(m.text)}</div>`).join('')||'<p class="muted">Пока сообщений нет. Начни общение!</p>';
+    if(box.scrollHeight!==oldHeight)box.scrollTop=box.scrollHeight;
+  }catch(e){console.error(e);}
+}
+async function sendMessage(){
+  const input=document.getElementById('messageText');
+  const text=input.value.trim();
+  if(!text)return;
+  const recipient=document.getElementById('recipient').value;
+  try{
+    await call('apiSendMessage',TOKEN,CURRENT_CHAT,text,CURRENT_CHAT==='GENERAL'?'':recipient);
+    input.value='';
+    await refreshMessages();
+  }catch(e){error(e);}
+}
+async function loadAdmin(){
+  try{
+    const users=await call('apiAdminUsers',TOKEN);
+    document.getElementById('userList').innerHTML=users.map(u=>`<div class="item">${esc(u.name)} · ${esc(u.login)} · ${esc(roleName(u.role))} · ${u.active?'Активен':'Заблокирован'} ${u.id!==ME.id?`<button onclick="toggleUser('${esc(u.id)}',${!u.active})">${u.active?'Заблокировать':'Разблокировать'}</button>`:''}</div>`).join('');
+    const dialogs=await call('apiAdminDialogs',TOKEN);
+    document.getElementById('dialogList').innerHTML=dialogs.map(d=>`<div class="item"><b>${esc(d.chatId)}</b><p>${esc(d.last)}</p><button onclick="adminOpenDialog('${esc(d.chatId)}')">Открыть диалог</button></div>`).join('')||'<p class="muted">Личных диалогов пока нет.</p>';
+  }catch(e){error(e);}
+}
+async function adminOpenDialog(id){
+  CURRENT_CHAT=id;CURRENT_TITLE='Просмотр личного диалога';
+  document.getElementById('chatTitle').textContent=CURRENT_TITLE;
+  showTab('chat',document.querySelector('.tabs button'));
+  await refreshMessages();
+}
+async function toggleUser(id,active){
+  try{await call('apiAdminBlockUser',TOKEN,id,active);await loadAdmin();}catch(e){error(e);}
+}
+async function createUser(){
+  try{
+    const r=await call('apiAdminCreateUser',TOKEN,
+      document.getElementById('newLogin').value,
+      document.getElementById('newName').value,
+      document.getElementById('newPassword').value,
+      document.getElementById('newRole').value);
+    alert(r);
+    ['newLogin','newName','newPassword'].forEach(id=>document.getElementById(id).value='');
+    DATA=await call('apiGetData',TOKEN);fillUsers();await loadAdmin();
+  }catch(e){error(e);}
+}
+async function addAnnouncement(){
+  try{
+    await call('apiAdminAddAnnouncement',TOKEN,
+      document.getElementById('announcementTitle').value,
+      document.getElementById('announcementText').value);
+    alert('Объявление опубликовано.');
+    DATA=await call('apiGetData',TOKEN);renderData();
+  }catch(e){error(e);}
+}
+async function addHomework(){
+  try{
+    await call('apiAdminAddHomework',TOKEN,
+      document.getElementById('hwDate').value,
+      document.getElementById('hwSubject').value,
+      document.getElementById('hwTask').value);
+    alert('Задание добавлено.');
+    DATA=await call('apiGetData',TOKEN);renderData();
+  }catch(e){error(e);}
+}
+async function addDuty(){
+  try{
+    const id=document.getElementById('dutyStudent').value;
+    const u=DATA.users.find(x=>x.id===id);
+    await call('apiAdminAddDuty',TOKEN,document.getElementById('dutyDate').value,id,u?u.name:'',document.getElementById('dutyComment').value);
+    alert('Дежурство назначено.');
+    DATA=await call('apiGetData',TOKEN);renderData();
+  }catch(e){error(e);}
+}
+async function addLesson(){
+  try{
+    await call('apiAdminAddLesson',TOKEN,
+      document.getElementById('lessonDay').value,
+      document.getElementById('lessonNumber').value,
+      document.getElementById('lessonSubject').value,
+      document.getElementById('lessonRoom').value);
+    alert('Урок добавлен.');
+    DATA=await call('apiGetData',TOKEN);renderData();
+  }catch(e){error(e);}
+}
+window.addEventListener('load',()=>{
+  const saved=sessionStorage.getItem('classToken');
+  if(saved){TOKEN=saved;startApp();}
+});
 </script>
 </body>
 </html>
